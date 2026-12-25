@@ -215,43 +215,65 @@ const fine=matchMedia('(any-pointer:fine)');
 const halo=document.createElement('div');
 halo.className='aura';halo.ariaHidden='true';
 scene.prepend(halo);
-// Decorative mathematical field. No project records or KPI readouts.
-const board=document.createElementNS('http://www.w3.org/2000/svg','svg');
-board.setAttribute('class','math-wall');
-board.setAttribute('viewBox','0 0 800 600');
-board.setAttribute('preserveAspectRatio','none');
-board.setAttribute('aria-hidden','true');
-const stroke=(d,delay=0)=>`<path class="sketch" pathLength="1" style="--start:${delay}ms" d="${d}"/>`;
-const formula=(x,y,angle,text,delay,size=32)=>`<text transform="translate(${x} ${y}) rotate(${angle})" font-size="${size}" style="--start:${delay}ms">${text}</text>`;
-const axis=(x,y,w,h)=>stroke(`M${x} ${y+12}v-${h+12}m-5 9 5-9 5 9 M${x-14} ${y}h${w+14}m-10-5 10 5-10 5`,40);
-const scatterDots=Array.from({length:31},(_,i)=>{
- const x=565+i*6.3,y=315-i*2.8+Math.sin(i*12.19)*15+Math.cos(i*4.2)*10;
- return `<circle cx="${x}" cy="${y}" r="${2+i%3*.5}" style="--start:${120+i*16}ms"/>`;
-}).join('');
-const surface=Array.from({length:14},(_,i)=>stroke(`M-20 ${469+i*6} C58 ${451+i*6} 110 ${305+i*9} 200 ${445+i*3} S490 451 605 ${466+i*6} S752 ${343+i*8} 835 ${439+i*6}`,i*22)).join('');
-board.innerHTML=`
- <defs><pattern id="chalkgrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" stroke="currentColor" fill="none" stroke-width=".8"/></pattern></defs>
- <rect x="0" y="95" width="800" height="505" fill="url(#chalkgrid)" opacity=".15"/>
- <g class="wire">${surface}</g>
- <g class="chalk">
- ${formula(19,183,-6,'F(x) = ∫ p(x) dx',70,28)}
- ${formula(167,235,6,'σ²',300,27)}
- ${formula(21,391,-5,'μ = Σ xᵢ / n',330,23)}
- ${formula(554,173,5,'ŷ = β₀ + β₁x',100,34)}
- ${formula(633,397,-6,'∇L(θ) = 0',260,26)}
- ${formula(676,481,6,'P(A | B)',410,26)}
- ${formula(68,504,-6,'∂L / ∂w',420,25)}
+// Two complementary masks: the cursor cuts through the portrait; its alpha
+// clips a fixed mathematical drawing to exactly the same silhouette.
+const scan=document.createElement('div');
+scan.className='scan';
+scan.setAttribute('aria-hidden','true');
+scan.style.maskImage='url("'+(photo.currentSrc||photo.src)+'")';
+const eq=(x,y,r,t,size=20)=>`<text x="0" y="0" transform="translate(${x} ${y}) rotate(${r})" font-size="${size}">${t}</text>`;
+const formulas=[
+ [178,42,-4,'μ = E[X]',21],
+ [161,74,-5,'σ² = E[(X − μ)²]',19],
+ [199,96,-4,'N(μ, σ²)',16],
+ [167,190,-4,'z = (x − μ) / σ',21],
+ [165,219,-4,'ŷ = β₀ + β₁x',22],
+ [184,246,-4,'ȳ = Σyᵢ / n',18],
+ [168,275,-4,'SE(x̄) = σ / √n',19],
+ [200,308,-5,'e = y − ŷ',18],
+ [137,342,-4,'P(A | B) = P(A ∩ B) / P(B)',17],
+ [98,373,-5,'X ∼ Bin(n, p)',18],[260,363,4,'E[X] = np',19],
+ [56,405,-4,'s² = Σ(xᵢ − x̄)² / (n − 1)',17],[278,397,4,'Var(X) = np(1 − p)',16],
+ [54,435,-5,'ρ = Cov(X,Y) / (σₓσᵧ)',18],[266,432,3,'Σpᵢ = 1',19],
+ [165,469,-5,'R² = 1 − SSE / SST',18],
+ [37,520,-5,'IQR = Q₃ − Q₁',18],[185,503,-4,'X ∼ Pois(λ)',19],[323,496,4,'E[X] = λ',18],
+ [92,552,-4,'P(Aᶜ) = 1 − P(A)',19],[292,544,3,'Var(X) = λ',19],
+ [48,586,-3,'MSE = Σeᵢ² / n',19],[225,578,3,'RMSE = √MSE',20]
+];
+const curvePoints=Array.from({length:101},(_,i)=>`${156+1.55*i},${150-42*Math.exp(-((i-50)**2)/360)}`).join(' ');
+scan.innerHTML=`<svg viewBox="0 0 480 600" preserveAspectRatio="none">
+ <defs>
+ <pattern id="plane" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#7eefff" stroke-width=".65" opacity=".32"/></pattern>
+ <radialGradient id="field"><stop stop-color="#163a89"/><stop offset="1" stop-color="#080f2c"/></radialGradient>
+ </defs>
+ <rect width="480" height="600" fill="#080e25"/>
+ <circle cx="233" cy="152" r="195" fill="url(#field)"/>
+ <rect width="480" height="600" fill="url(#plane)"/>
+ <g stroke="#86eaff" fill="none" stroke-width="1.5">
+ <path d="M149 151H318m-7-4 7 4-7 4 M158 157V93" opacity=".75"/>
+ <polyline points="${curvePoints}" stroke-width="2.2"/>
+ <path d="M233 108v43M212 130v21M255 130v21" stroke-dasharray="3 3"/>
+ <path d="M50 449V488H149M56 483L144 451M329 420V468H411"/>
+ ${Array.from({length:19},(_,i)=>`<circle cx="${58+i*4.6}" cy="${480-i*1.55+Math.sin(i*4)*6}" r="1.8" fill="#90dfff"/>`).join('')}
+ ${[12,24,37,31,19,9].map((v,i)=>`<rect x="${335+i*12}" y="${468-v}" width="9" height="${v}" fill="#649aff" fill-opacity=".45"/>`).join('')}
  </g>
- <g class="plots">
- ${axis(32,333,226,114)}
- ${stroke('M32 331 C82 331 90 326 110 273 S144 202 165 265 S199 330 252 331',180)}
- <path opacity=".6" stroke-dasharray="5 6" d="M138 230V332M96 302V333M180 302V333"/>
- ${axis(552,342,222,145)}
- ${stroke('M560 324L772 221',250)}
- <g class="samples">${scatterDots}</g>
- ${stroke('M26 416 Q98 397 190 401 M557 187 Q653 184 729 204',360)}
- </g>`;
-photo.before(board);
+ <g fill="#fff" font-family="Kalam,Georgia,serif" text-anchor="start">${formulas.map(f=>eq(...f)).join('')}</g>
+</svg>`;
+photo.before(scan);
+// Local file origins cannot apply a CSS mask from another file.
+if(location.protocol==='file:' && photo.src.startsWith('file:')){
+ const fallback=document.createElement('script');
+ fallback.src='assets/local-mask.js';
+ document.head.append(fallback);
+}
+
+function alignScan(){
+ const {width,height}=photo.getBoundingClientRect(), w=Math.min(width,height*1122/1402);
+ scan.style.width=w+'px';scan.style.height=(w*1402/1122)+'px';
+}
+new ResizeObserver(alignScan).observe(photo);
+alignScan();
+
 let pending=0,point=null;
 function clearHero(){
  cancelAnimationFrame(pending);pending=0;point=null;
@@ -263,7 +285,13 @@ function respond(){
  if(!point||!playing)return;
  const {x,y}=point,box=photo.getBoundingClientRect();
  const nx=(x-box.left)/box.width-.5,ny=(y-box.top)/box.height-.5;
- const over=Math.abs(ny)<.5 && Math.abs(nx)<(ny<-.05?.24:.48);
+ const over=ny>=-.5 && ny<.5 && Math.abs(nx)<(ny<-.05?.27:.49) && photo.classList.contains('ready');
+ const reach=Math.max(0,1-Math.hypot(nx,(ny+.26)*1.25)*2.5);
+ if(over){
+  scene.style.setProperty('--cx',(x-box.left)+'px');
+  scene.style.setProperty('--cy',(y-box.top)+'px');
+  scene.style.setProperty('--radius',(box.width*(.16+.105*reach))+'px');
+ }
  scene.classList.toggle('lit',over);
  const put=(key,n)=>scene.style.setProperty(key,n.toFixed(2)+'px');
  put('--mx',(x/innerWidth-.5)*36);put('--my',(y/innerHeight-.5)*24);
@@ -300,6 +328,7 @@ const reveal = new IntersectionObserver(entries=>entries.forEach(e=>{
 }));
 all('.block h2,.bio,.cert,#simulator,.card').forEach(el=>reveal.observe(el));
 })();
+
 
 
 

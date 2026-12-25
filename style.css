@@ -235,8 +235,6 @@ dialog.study{width:min(95%,630px)}
 .night .aura{background:radial-gradient(ellipse,#659fff99 0%,#683bfa55 41%,transparent 70%)}
 @media(any-pointer:fine){
  .scene.lit .aura{opacity:1}
- .scene.lit .hero-photo{transform:translate(calc(-50% + var(--px,0px)),var(--py,0px)) scale(1.038);filter:grayscale(0) contrast(1.035) saturate(.94) drop-shadow(0 0 18px #596fff2b)}
- .night .scene.lit .hero-photo{filter:brightness(1.07) saturate(1.05) drop-shadow(0 0 23px #7484ff55)}
  #grid .graphic{transform:perspective(1050px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.17,.7,.22,1),box-shadow .45s}
  body:not(.still) .card:hover .graphic{box-shadow:0 17px 34px -17px #03052078}
  .actions a,.talk,#copy{translate:var(--bx,0px) var(--by,0px);transition:translate .3s ease-out,color .25s,background .25s,transform .3s}
@@ -247,25 +245,17 @@ dialog.study{width:min(95%,630px)}
 
 
 
-/* A single translucent, hand-drawn plane behind the portrait. */
 @font-face{font-family:Kalam;src:url(assets/Kalam.ttf);font-display:swap}
-.math-wall{position:absolute;inset:0 -4%;width:108%;height:100%;color:#2240bc;opacity:0;pointer-events:none;transition:opacity .34s,transform .55s ease-out;transform:translate(calc(var(--mx,0px)*-.75),calc(var(--my,0px)*-.8));mask-image:linear-gradient(transparent 12%,black 27% 70%,transparent 96%)}
-.night .math-wall{color:#a6dfff}
-.math-wall .chalk,.math-wall .samples{fill:currentColor;stroke:none}
-.math-wall text{font-family:Kalam,Georgia,serif;letter-spacing:.02em}
-.math-wall .wire,.math-wall .plots{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
-.math-wall .wire{stroke-width:1;opacity:.38}
-.math-wall .samples{fill:var(--blue)}
-.math-wall .sketch{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease}
-.math-wall text,.math-wall circle{opacity:0;transition:opacity .32s}
-.scene .ink{transition:opacity .42s,transform .55s ease-out}
-.scene.lit .ink:not(.front){opacity:.085}
-.scene.lit .front{opacity:.46}
-.scene.lit .math-wall{opacity:.88}
-.scene.lit .math-wall .sketch{stroke-dashoffset:0;transition:stroke-dashoffset .95s var(--start) cubic-bezier(.25,.7,.2,1)}
-.scene.lit .math-wall text,.scene.lit .math-wall circle{opacity:1;transition:opacity .53s var(--start)}
-.scene.lit .aura{opacity:.66}
-.still .math-wall{transition:none}
-@media(min-width:801px) and (max-width:1100px){.bar{gap:2.5vw;white-space:nowrap}#theme{margin-right:0}.talk{padding:10px 15px}.math-wall{width:112%;left:-6%}}
-@media(min-width:1101px) and (min-aspect-ratio:17/10){.math-wall{top:8%;height:92%}}
+
+@property --cut { syntax:"<length>"; initial-value:0px; inherits:true }
+.scene{--cut:0px;transition:--cut .27s cubic-bezier(.22,.74,.18,1)}
+.scene.lit{--cut:var(--radius)}
+.scan{position:absolute;bottom:0;left:50%;transform:translateX(-50%);mask-size:100% 100%;mask-repeat:no-repeat;opacity:0;transition:opacity .22s}
+.scan svg{display:block;width:100%;height:100%}
+.scene.lit .scan{opacity:1}
+.scene .hero-photo.ready{mask-image:radial-gradient(circle at var(--cx,50%) var(--cy,50%),transparent 0px,transparent calc(var(--cut)*.84),black var(--cut))}
+.scene .ink.front{transition:opacity .25s,transform .55s}
+.scene.lit .ink.front{opacity:.18}
+@media(min-width:801px) and (max-width:1100px){.bar{gap:2.5vw;white-space:nowrap}#theme{margin-right:0}.talk{padding:10px 15px}}
+.still .scene,.still .scan{transition:none}
 

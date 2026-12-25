@@ -227,3 +227,21 @@ dialog.study{width:min(95%,630px)}
 .phone{display:inline-flex;align-items:center;gap:12px;margin-top:20px;font-size:clamp(21px,2vw,32px);letter-spacing:.025em}
 .phone svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
 .phone:hover{text-decoration:underline;text-underline-offset:6px}
+
+/* Decode before revealing the portrait, regardless of pointer capability. */
+.hero-photo{width:auto;opacity:0;transform-origin:50% 100%;transition:opacity .42s ease,transform .6s cubic-bezier(.18,.77,.27,1),filter .55s ease}
+.hero-photo.ready{opacity:1}
+.aura{position:absolute;inset:9% 10% 6%;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#5881ff40,transparent 67%);transform:translate(var(--dx,0),var(--dy,0));transition:opacity .55s,transform .5s ease-out}
+.night .aura{background:radial-gradient(ellipse,#659fff99 0%,#683bfa55 41%,transparent 70%)}
+@media(any-pointer:fine){
+ .scene.lit .aura{opacity:1}
+ .scene.lit .hero-photo{transform:translate(calc(-50% + var(--px,0px)),var(--py,0px)) scale(1.038);filter:grayscale(0) contrast(1.035) saturate(.94) drop-shadow(0 0 18px #596fff2b)}
+ .night .scene.lit .hero-photo{filter:brightness(1.07) saturate(1.05) drop-shadow(0 0 23px #7484ff55)}
+ #grid .graphic{transform:perspective(1050px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.17,.7,.22,1),box-shadow .45s}
+ body:not(.still) .card:hover .graphic{box-shadow:0 17px 34px -17px #03052078}
+ .actions a,.talk,#copy{translate:var(--bx,0px) var(--by,0px);transition:translate .3s ease-out,color .25s,background .25s,transform .3s}
+}
+.still .hero-photo,.still .graphic,.still .object{transition:none!important}
+.still .card:hover .object{transform:none}
+@media(prefers-reduced-motion:reduce){.hero-photo,#grid .graphic,.actions a,.talk,#copy{transition:none}}
+

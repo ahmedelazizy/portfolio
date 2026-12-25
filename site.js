@@ -210,13 +210,54 @@ function setPlay(v){
 }
 $('#play').onclick=()=>setPlay(!playing);setPlay(playing);
 reduced.addEventListener('change',()=>setPlay(!reduced.matches));
-const scene=$('.scene');
-$('#home').addEventListener('pointermove',e=>{
- if(playing && e.pointerType==='mouse'){
- scene.style.setProperty('--mx',((e.clientX/innerWidth-.5)*25)+'px');
- scene.style.setProperty('--my',((e.clientY/innerHeight-.5)*18)+'px');
- }
-});
+const scene=$('.scene'), hero=$('#home'), photo=$('.hero-photo');
+const fine=matchMedia('(any-pointer:fine)');
+const halo=document.createElement('div');
+halo.className='aura';halo.ariaHidden='true';
+scene.prepend(halo);
+let pending=0,point=null;
+function clearHero(){
+ cancelAnimationFrame(pending);pending=0;point=null;
+ scene.classList.remove('lit');
+ for(const property of ['--mx','--my','--px','--py','--dx','--dy'])scene.style.removeProperty(property);
+}
+function respond(){
+ pending=0;
+ if(!point||!playing)return;
+ const {x,y}=point,box=photo.getBoundingClientRect();
+ const nx=(x-box.left)/box.width-.5,ny=(y-box.top)/box.height-.5;
+ const over=Math.abs(ny)<.5 && Math.abs(nx)<(ny<-.05?.24:.48);
+ scene.classList.toggle('lit',over);
+ const put=(key,n)=>scene.style.setProperty(key,n.toFixed(2)+'px');
+ put('--mx',(x/innerWidth-.5)*36);put('--my',(y/innerHeight-.5)*24);
+ put('--px',over?nx*16:0);put('--py',over?Math.min(0,ny*8):0);
+ put('--dx',nx*box.width*.65);put('--dy',ny*box.height*.7);
+}
+hero.addEventListener('pointermove',e=>{
+ if(!playing||e.pointerType!=='mouse'||!fine.matches)return;
+ point={x:e.clientX,y:e.clientY};
+ if(!pending)pending=requestAnimationFrame(respond);
+},{passive:true});
+hero.addEventListener('pointerleave',clearHero);
+window.addEventListener('blur',clearHero);
+window.addEventListener('scroll',()=>{if(point)clearHero()},{passive:true});
+window.addEventListener('motionchange',clearHero);
+for(const el of all('#grid .card,.actions a,.talk,#copy')){
+ const face=el.querySelector('.graphic')||el;
+ function reset(){for(const k of ['--rx','--ry','--bx','--by'])face.style.removeProperty(k)}
+ el.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!playing||!fine.matches)return;
+  const b=el.getBoundingClientRect();
+  const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+  if(face===el){
+   face.style.setProperty('--bx',x*9+'px');face.style.setProperty('--by',y*8+'px');
+  }else{
+   face.style.setProperty('--rx',-y*5+'deg');face.style.setProperty('--ry',x*7+'deg');
+  }
+ });
+ el.addEventListener('pointerleave',reset);window.addEventListener('motionchange',reset);
+}
+
 const reveal = new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting){if(playing)e.target.animate([{transform:'translateY(34px)',opacity:0},{transform:'none',opacity:1}],{duration:680,easing:'cubic-bezier(.2,.65,.2,1)'});reveal.unobserve(e.target)}
 }));

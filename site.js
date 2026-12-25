@@ -215,6 +215,43 @@ const fine=matchMedia('(any-pointer:fine)');
 const halo=document.createElement('div');
 halo.className='aura';halo.ariaHidden='true';
 scene.prepend(halo);
+// Decorative mathematical field. No project records or KPI readouts.
+const board=document.createElementNS('http://www.w3.org/2000/svg','svg');
+board.setAttribute('class','math-wall');
+board.setAttribute('viewBox','0 0 800 600');
+board.setAttribute('preserveAspectRatio','none');
+board.setAttribute('aria-hidden','true');
+const stroke=(d,delay=0)=>`<path class="sketch" pathLength="1" style="--start:${delay}ms" d="${d}"/>`;
+const formula=(x,y,angle,text,delay,size=32)=>`<text transform="translate(${x} ${y}) rotate(${angle})" font-size="${size}" style="--start:${delay}ms">${text}</text>`;
+const axis=(x,y,w,h)=>stroke(`M${x} ${y+12}v-${h+12}m-5 9 5-9 5 9 M${x-14} ${y}h${w+14}m-10-5 10 5-10 5`,40);
+const scatterDots=Array.from({length:31},(_,i)=>{
+ const x=565+i*6.3,y=315-i*2.8+Math.sin(i*12.19)*15+Math.cos(i*4.2)*10;
+ return `<circle cx="${x}" cy="${y}" r="${2+i%3*.5}" style="--start:${120+i*16}ms"/>`;
+}).join('');
+const surface=Array.from({length:14},(_,i)=>stroke(`M-20 ${469+i*6} C58 ${451+i*6} 110 ${305+i*9} 200 ${445+i*3} S490 451 605 ${466+i*6} S752 ${343+i*8} 835 ${439+i*6}`,i*22)).join('');
+board.innerHTML=`
+ <defs><pattern id="chalkgrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" stroke="currentColor" fill="none" stroke-width=".8"/></pattern></defs>
+ <rect x="0" y="95" width="800" height="505" fill="url(#chalkgrid)" opacity=".15"/>
+ <g class="wire">${surface}</g>
+ <g class="chalk">
+ ${formula(19,183,-6,'F(x) = ∫ p(x) dx',70,28)}
+ ${formula(167,235,6,'σ²',300,27)}
+ ${formula(21,391,-5,'μ = Σ xᵢ / n',330,23)}
+ ${formula(554,173,5,'ŷ = β₀ + β₁x',100,34)}
+ ${formula(633,397,-6,'∇L(θ) = 0',260,26)}
+ ${formula(676,481,6,'P(A | B)',410,26)}
+ ${formula(68,504,-6,'∂L / ∂w',420,25)}
+ </g>
+ <g class="plots">
+ ${axis(32,333,226,114)}
+ ${stroke('M32 331 C82 331 90 326 110 273 S144 202 165 265 S199 330 252 331',180)}
+ <path opacity=".6" stroke-dasharray="5 6" d="M138 230V332M96 302V333M180 302V333"/>
+ ${axis(552,342,222,145)}
+ ${stroke('M560 324L772 221',250)}
+ <g class="samples">${scatterDots}</g>
+ ${stroke('M26 416 Q98 397 190 401 M557 187 Q653 184 729 204',360)}
+ </g>`;
+photo.before(board);
 let pending=0,point=null;
 function clearHero(){
  cancelAnimationFrame(pending);pending=0;point=null;
@@ -263,5 +300,8 @@ const reveal = new IntersectionObserver(entries=>entries.forEach(e=>{
 }));
 all('.block h2,.bio,.cert,#simulator,.card').forEach(el=>reveal.observe(el));
 })();
+
+
+
 
 

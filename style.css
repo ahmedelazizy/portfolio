@@ -245,3 +245,27 @@ dialog.study{width:min(95%,630px)}
 .still .card:hover .object{transform:none}
 @media(prefers-reduced-motion:reduce){.hero-photo,#grid .graphic,.actions a,.talk,#copy{transition:none}}
 
+
+
+/* A single translucent, hand-drawn plane behind the portrait. */
+@font-face{font-family:Kalam;src:url(assets/Kalam.ttf);font-display:swap}
+.math-wall{position:absolute;inset:0 -4%;width:108%;height:100%;color:#2240bc;opacity:0;pointer-events:none;transition:opacity .34s,transform .55s ease-out;transform:translate(calc(var(--mx,0px)*-.75),calc(var(--my,0px)*-.8));mask-image:linear-gradient(transparent 12%,black 27% 70%,transparent 96%)}
+.night .math-wall{color:#a6dfff}
+.math-wall .chalk,.math-wall .samples{fill:currentColor;stroke:none}
+.math-wall text{font-family:Kalam,Georgia,serif;letter-spacing:.02em}
+.math-wall .wire,.math-wall .plots{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.math-wall .wire{stroke-width:1;opacity:.38}
+.math-wall .samples{fill:var(--blue)}
+.math-wall .sketch{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease}
+.math-wall text,.math-wall circle{opacity:0;transition:opacity .32s}
+.scene .ink{transition:opacity .42s,transform .55s ease-out}
+.scene.lit .ink:not(.front){opacity:.085}
+.scene.lit .front{opacity:.46}
+.scene.lit .math-wall{opacity:.88}
+.scene.lit .math-wall .sketch{stroke-dashoffset:0;transition:stroke-dashoffset .95s var(--start) cubic-bezier(.25,.7,.2,1)}
+.scene.lit .math-wall text,.scene.lit .math-wall circle{opacity:1;transition:opacity .53s var(--start)}
+.scene.lit .aura{opacity:.66}
+.still .math-wall{transition:none}
+@media(min-width:801px) and (max-width:1100px){.bar{gap:2.5vw;white-space:nowrap}#theme{margin-right:0}.talk{padding:10px 15px}.math-wall{width:112%;left:-6%}}
+@media(min-width:1101px) and (min-aspect-ratio:17/10){.math-wall{top:8%;height:92%}}
+

@@ -267,15 +267,23 @@ if(location.protocol==='file:' && photo.src.startsWith('file:')){
  document.head.append(fallback);
 }
 
+// A silhouette-shaped touch target leaves the margins available for page scrolling.
+const pad=document.createElement('div');
+pad.className='portrait-touch';
+pad.setAttribute('aria-hidden','true');
+scene.append(pad);
 function alignScan(){
  const {width,height}=photo.getBoundingClientRect(), w=Math.min(width,height*1122/1402);
- scan.style.width=w+'px';scan.style.height=(w*1402/1122)+'px';
+ for(const layer of [scan,pad]){layer.style.width=w+'px';layer.style.height=(w*1402/1122)+'px';}
 }
 new ResizeObserver(alignScan).observe(photo);
 alignScan();
 
-let pending=0,point=null;
+let pending=0,point=null,activeFinger=null,hideTimer=0;
 function clearHero(){
+ clearTimeout(hideTimer);
+ if(activeFinger!==null && pad.hasPointerCapture(activeFinger))pad.releasePointerCapture(activeFinger);
+ activeFinger=null;
  cancelAnimationFrame(pending);pending=0;point=null;
  scene.classList.remove('lit');
  for(const property of ['--mx','--my','--px','--py','--dx','--dy'])scene.style.removeProperty(property);
@@ -298,12 +306,38 @@ function respond(){
  put('--px',over?nx*16:0);put('--py',over?Math.min(0,ny*8):0);
  put('--dx',nx*box.width*.65);put('--dy',ny*box.height*.7);
 }
+function moveFinger(e){
+ if(e.pointerId!==activeFinger)return;
+ point={x:e.clientX,y:e.clientY};
+ if(!pending)pending=requestAnimationFrame(respond);
+}
+pad.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'||!e.isPrimary||!playing)return;
+ clearHero();
+ activeFinger=e.pointerId;
+ pad.setPointerCapture(activeFinger);
+ moveFinger(e);
+});
+pad.addEventListener('pointermove',moveFinger);
+pad.addEventListener('pointerup',e=>{
+ if(e.pointerId!==activeFinger)return;
+ moveFinger(e);
+ activeFinger=null;
+ // Allow time to see the equations after lifting the finger.
+ hideTimer=setTimeout(clearHero,1600);
+});
+for(const event of ['pointercancel','lostpointercapture']){
+ pad.addEventListener(event,e=>{if(e.pointerId===activeFinger)clearHero()});
+}
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerdown',e=>{if(e.target!==pad && point)clearHero()},true);
 hero.addEventListener('pointermove',e=>{
- if(!playing||e.pointerType!=='mouse'||!fine.matches)return;
+ if(!playing||e.pointerType!=='mouse'||!fine.matches||activeFinger!==null)return;
+ clearTimeout(hideTimer);
  point={x:e.clientX,y:e.clientY};
  if(!pending)pending=requestAnimationFrame(respond);
 },{passive:true});
-hero.addEventListener('pointerleave',clearHero);
+hero.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')clearHero()});
 window.addEventListener('blur',clearHero);
 window.addEventListener('scroll',()=>{if(point)clearHero()},{passive:true});
 window.addEventListener('motionchange',clearHero);

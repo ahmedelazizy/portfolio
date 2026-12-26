@@ -130,14 +130,51 @@ all('.cert').forEach((row,i)=>{
  row.onpointerleave=hideProof;row.onclick=hideProof;
 });
 window.addEventListener('scroll',hideProof,{passive:true});
-let currentItem=0,kind='',returnY=null; function route(){
+let currentItem=0,kind='',returnY=null,origin=null,flight=null;
+function expandCase(card,opening,update){
+ const root=document.documentElement;
+ const animate=!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!animate){update();return}
+ if(flight)flight.skipTransition();
+ if(!document.startViewTransition){
+  const box=card.getBoundingClientRect();
+  if(opening)update();
+  const panel=dialog.getBoundingClientRect();
+  const x=box.left+box.width/2-panel.left-panel.width/2;
+  const y=box.top+box.height/2-panel.top-panel.height/2;
+  const anim=dialog.animate([{transform:'translate('+x+'px,'+y+'px) scale('+box.width/panel.width+','+box.height/panel.height+')',opacity:.22},{transform:'none',opacity:1}],
+   {duration:420,direction:opening?'normal':'reverse',easing:'ease-in-out'});
+  if(!opening)anim.onfinish=()=>{if(!location.hash.startsWith('#case-'))update()};
+  return;
+ }
+ card.classList.add('case-origin');
+ root.dataset.flight=opening?'open':'close';
+ // A scrolled-out cover should not fly through the dialog toolbar.
+ const cover=dialog.querySelector('.graphic');
+ const share=opening||cover&&cover.getBoundingClientRect().top>=dialog.getBoundingClientRect().top;
+ root.classList.toggle('share-cover',!!share);
+ const transition=flight=document.startViewTransition(update);
+ transition.finished.finally(()=>{
+  if(flight!==transition)return;
+  flight=null;
+  delete root.dataset.flight;
+  root.classList.remove('share-cover');
+  card.classList.remove('case-origin');
+ });
+}
+function route(){
+
  const parts=/^#(case|certificate)-([1-4])$/.exec(location.hash);
  if(!parts){
-  dialog.close();
-  if(returnY!==null){
-   const top=returnY;returnY=null;
-   requestAnimationFrame(()=>window.scrollTo({top,behavior:"instant"}));
-  }
+  const top=returnY,card=origin;
+  returnY=null;origin=null;
+  const close=()=>{
+   dialog.close();
+   if(top!==null)window.scrollTo({top,behavior:'instant'});
+  };
+  if(!dialog.open&&flight)flight.skipTransition();
+  if(dialog.open&&card)expandCase(card,false,close);
+  else close();
   return;
  }
  const i=Number(parts[2])-1;
@@ -161,20 +198,31 @@ let currentItem=0,kind='',returnY=null; function route(){
   const [title,by,date,id,url]=certs[i];
   content.innerHTML=`<div class="eyebrow">${by} / ${date}</div><h2 id="detailTitle">${title}</h2><img src="assets/cert${id}.png" alt="${title} certificate awarded to Ahmed Ibrahim">${url?external(url,'View credential'):''}`;
  }
+ if(!dialog.open&&origin){
+  expandCase(origin,true,()=>{
+   if(location.hash===parts[0]){dialog.showModal();dialog.scrollTop=0}
+  });
+  return;
+ }
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
  if(!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  content.animate([{opacity:.15,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
 }
 function dismiss(){
+ if(!/^#(case|certificate)-/.test(location.hash))return;
  if(history.state?.detail)history.back();
  else{const id=location.hash.startsWith('#case')?'projects':'about';history.replaceState(null,'','#'+id);dialog.close();$('#'+id).scrollIntoView()}
 }
 all('.card,.cert,.inline-study').forEach(a=>a.addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
- e.preventDefault();returnY=window.scrollY;history.pushState({detail:true},'',a.hash);route();
+ e.preventDefault();
+ origin=a.matches('.card')?a:null;
+ if(origin)clearEntrances(origin);
+ returnY=window.scrollY;history.pushState({detail:true},'',a.hash);route();
 }));
 function step(delta){
+ if(document.documentElement.dataset.flight==='close')return;
  const index=(currentItem+delta+4)%4;
  history.replaceState(history.state,'','#'+kind+'-'+(index+1));route();
 }

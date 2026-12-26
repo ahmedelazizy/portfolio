@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const header=$('header'), menu=$('#menu'), dialog=$('dialog'), content=$('article');
+const header=$('header'), menu=$('#menu'), dialog=$('#detail'), content=$('article');
 const arrow='<svg aria-hidden="true"><use href="#arrow"/></svg>';
 const certs=[
  ['Data Fundamentals','IBM SkillsBuild','Oct 2026',6,'https://www.credly.com/badges/c7b57be6-33b7-4635-8a1e-e48731f6b9e7'],
@@ -362,9 +362,3 @@ const reveal = new IntersectionObserver(entries=>entries.forEach(e=>{
 }));
 all('.block h2,.bio,.cert,#simulator,.card').forEach(el=>reveal.observe(el));
 })();
-
-
-
-
-
-

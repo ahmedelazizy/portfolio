@@ -270,7 +270,7 @@ body:not(.still) .hero-photo.ready ~ .portrait-touch{pointer-events:auto}
 
 /* A short brand reveal. The rest of the page loads underneath it. */
 #opening{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;color:#fbfcff;background:transparent;isolation:isolate}
-#opening:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 44%,#20295b 0%,#0d1126 38%,#060711 78%);transition:opacity .86s ease-in-out}
+#opening:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 44%,#20295b 0%,#0d1126 38%,#060711 78%);transition:opacity 1.05s ease-in-out}
 #opening::backdrop{background:transparent;backdrop-filter:none}
 body:has(#opening[open]) header .brand{visibility:hidden}
 #opening.out:before,#opening.out canvas,#opening.out button,#opening.out .opening-line{opacity:0}
@@ -293,3 +293,16 @@ body:has(#opening[open]) :is(.ink path,.track,.stamp svg){animation-play-state:p
 @keyframes openingProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes brandFade{from{opacity:0}to{opacity:1}}
 @keyframes brandIn{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+
+/* Stagger the hero during the logo flight. Removing the dialog also clears the reveal. */
+@media (prefers-reduced-motion:no-preference){
+ body:has(#opening.out) .stage :is(h1,.scene,.identity>*,.side){
+  animation:heroEnter .78s cubic-bezier(.22,.7,.24,1) var(--arrival,.14s) both
+ }
+ .stage .scene{--arrival:.39s}
+ .stage .identity .eyebrow,.stage .identity p{--arrival:.65s}
+ .stage .identity .actions{--arrival:.84s}
+ .stage .side{--arrival:.94s}
+ @keyframes heroEnter{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+}
+.intro-complete .stage :is(h1,.scene){animation:none}

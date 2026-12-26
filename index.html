@@ -7,8 +7,8 @@
 <meta name="description" content="Explore Ahmed Ibrahim’s data projects in customer retention, retail, banking and e-commerce using Python, SQL, Power BI and Excel.">
 <meta name="theme-color" content="#11131c">
 <script>try{if(localStorage.getItem('ahmed-appearance')==='light')document.documentElement.classList.remove('night')}catch{}</script>
-<link rel="stylesheet" href="style.css?v=opening3"><link rel="stylesheet" href="lab.css">
-<script defer src="cases.js"></script><script defer src="lab.js"></script><script defer src="site.js?v=opening3"></script>
+<link rel="stylesheet" href="style.css?v=opening4"><link rel="stylesheet" href="lab.css">
+<script defer src="cases.js"></script><script defer src="lab.js"></script><script defer src="site.js?v=opening4"></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
@@ -38,6 +38,7 @@
   window.removeEventListener('hashchange',finish);
   window.removeEventListener('pagehide',finish);
   motion.removeEventListener('change',finish);
+  if(el.classList.contains('out'))document.body.classList.add('intro-complete');
   el.close();el.remove();
  }
  el.querySelector('button').onclick=finish;
@@ -46,7 +47,7 @@
  window.addEventListener('pagehide',finish);
  motion.addEventListener('change',finish);
  el.showModal();
- timeout=setTimeout(finish,5200);
+ timeout=setTimeout(finish,5950);
  const canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d');
  if(!ctx){finish();return}
  const logo=new Path2D(document.querySelector('#mark path').getAttribute('d'));
@@ -83,7 +84,7 @@
  function draw(now){
   if(!el.open)return;
   const t=(now-start)/1000;
-  if(t>=3.9){dock(clamp((t-3.9)/1.08));return}
+  if(t>=3.9){dock(clamp((t-3.9)/1.78));return}
   if(w!==el.clientWidth||h!==el.clientHeight)size();
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle=gradient;ctx.strokeStyle=gradient;

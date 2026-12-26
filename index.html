@@ -7,8 +7,8 @@
 <meta name="description" content="Explore Ahmed Ibrahim’s data projects in customer retention, retail, banking and e-commerce using Python, SQL, Power BI and Excel.">
 <meta name="theme-color" content="#11131c">
 <script>try{if(localStorage.getItem('ahmed-appearance')==='light')document.documentElement.classList.remove('night')}catch{}</script>
-<link rel="stylesheet" href="style.css?v=opening2"><link rel="stylesheet" href="lab.css">
-<script defer src="cases.js"></script><script defer src="lab.js"></script><script defer src="site.js?v=opening2"></script>
+<link rel="stylesheet" href="style.css?v=opening3"><link rel="stylesheet" href="lab.css">
+<script defer src="cases.js"></script><script defer src="lab.js"></script><script defer src="site.js?v=opening3"></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
@@ -21,7 +21,7 @@
 <dialog id="opening" aria-label="Ahmed Ibrahim portfolio introduction">
  <canvas aria-hidden="true"></canvas>
  <div class="opening-brand" aria-hidden="true">
-  <svg viewBox="0 0 56 38"><use href="#mark"/></svg>
+  <div class="opening-slot"><svg viewBox="0 0 56 38"><use href="#mark"/></svg></div>
   <div class="opening-name">Ahmed Ibrahim</div>
   <div class="opening-role">Data Analyst &amp; Data Scientist</div>
  </div>
@@ -46,7 +46,7 @@
  window.addEventListener('pagehide',finish);
  motion.addEventListener('change',finish);
  el.showModal();
- timeout=setTimeout(finish,4700);
+ timeout=setTimeout(finish,5200);
  const canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d');
  if(!ctx){finish();return}
  const logo=new Path2D(document.querySelector('#mark path').getAttribute('d'));
@@ -54,7 +54,22 @@
  for(let x=0;x<56;x+=.65)for(let y=0;y<38;y+=.65){
   if(ctx.isPointInPath(logo,x,y))particles.push([x,y,Math.random(),Math.random()*Math.PI*2]);
  }
+ const slot=el.querySelector('.opening-slot'),mark=slot.querySelector('svg');
  let w,h,d,unit,mid,gradient;
+ function dock(progress){
+  const target=document.querySelector('header .brand svg');
+  if(!target){finish();return}
+  el.classList.add('out');
+  // Measure the stationary slot so resizing never compounds the transform.
+  const from=slot.getBoundingClientRect(),to=target.getBoundingClientRect();
+  const dx=to.left+to.width/2-from.left-from.width/2;
+  const dy=to.top+to.height/2-from.top-from.height/2;
+  const scale=Math.min(to.width/56,to.height/38)/Math.min(from.width/56,from.height/38);
+  const k=progress*progress*(3-2*progress);
+  const lift=4*k*(1-k)*Math.min(65,h*.07);
+  mark.style.transform='translate('+dx*k+'px,'+(dy*k-lift)+'px) scale('+Math.pow(scale,k)+')';
+  if(progress===1)finish();else raf=requestAnimationFrame(draw);
+ }
  function size(){
   w=el.clientWidth;h=el.clientHeight;d=Math.min(devicePixelRatio||1,1.6);
   canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
@@ -68,6 +83,7 @@
  function draw(now){
   if(!el.open)return;
   const t=(now-start)/1000;
+  if(t>=3.9){dock(clamp((t-3.9)/1.08));return}
   if(w!==el.clientWidth||h!==el.clientHeight)size();
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle=gradient;ctx.strokeStyle=gradient;
@@ -115,8 +131,7 @@
     ctx.globalAlpha=1;ctx.fillStyle=light;ctx.fill(logo);ctx.restore();
    }
   }
-  if(t>3.9)el.classList.add('out');
-  if(t>=4.5)finish();else raf=requestAnimationFrame(draw);
+  raf=requestAnimationFrame(draw);
  }
  raf=requestAnimationFrame(draw);
 })();

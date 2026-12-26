@@ -357,8 +357,46 @@ for(const el of all('#grid .card,.actions a,.talk,#copy')){
  el.addEventListener('pointerleave',reset);window.addEventListener('motionchange',reset);
 }
 
-const reveal = new IntersectionObserver(entries=>entries.forEach(e=>{
- if(e.isIntersecting){if(playing)e.target.animate([{transform:'translateY(34px)',opacity:0},{transform:'none',opacity:1}],{duration:680,easing:'cubic-bezier(.2,.65,.2,1)'});reveal.unobserve(e.target)}
-}));
-all('.block h2,.bio,.cert,#simulator,.card').forEach(el=>reveal.observe(el));
+// Only stagger project cards within the same row. A single mobile card starts immediately.
+const entrances=new Map();
+function enter(owner,node,from,delay,duration){
+ const to={opacity:1,translate:'0 0'};
+ if(from.clipPath)to.clipPath='inset(0%)';
+ const animation=node.animate([from,to],{
+  delay,duration,fill:'backwards',easing:'cubic-bezier(.22,.76,.22,1)'
+ });
+ entrances.set(animation,owner);
+ animation.onfinish=animation.oncancel=()=>entrances.delete(animation);
+}
+function clearEntrances(target){
+ for(const [animation,owner] of entrances){
+  if(!target||owner.contains(target))animation.cancel();
+ }
+}
+window.addEventListener('motionchange',()=>clearEntrances());
+document.addEventListener('focusin',event=>clearEntrances(event.target));
+const reveal=new IntersectionObserver(entries=>{
+ const groups=new Map();
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue;
+  const el=entry.target;
+  reveal.unobserve(el);
+  if(!playing||el.matches(':focus-within')||entry.boundingClientRect.top<0)continue;
+  const card=el.matches('.card');
+  const group=card?Math.round(entry.boundingClientRect.top):el.parentElement;
+  const index=groups.get(group)||0;
+  groups.set(group,index+1);
+
+  const delay=Math.min(index,3)*(card?155:95);
+  if(card){
+   enter(el,el.querySelector('.graphic'),{opacity:0,translate:'0 32px',clipPath:'inset(0 0 30% 0)'},delay,820);
+   el.querySelectorAll('.work-name,p,.stack').forEach((line,i)=>{
+    enter(el,line,{opacity:0,translate:'0 17px'},delay+155+i*75,560);
+   });
+  }else{
+   enter(el,el,{opacity:0,translate:el.matches('h2')?'0 32px':'0 18px'},delay,660);
+  }
+ }
+});
+all('.block .eyebrow,.block h2,#grid .card,.lab-controls,.lab-chart,.bio>*,#about h3,.cert,.contact-line,.phone,footer .links').forEach(el=>reveal.observe(el));
 })();
